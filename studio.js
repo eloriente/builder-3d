@@ -6,9 +6,11 @@ import {anim,cam,ctl,picks,ren,scene,size} from './studio/stage.js';
 import {attach,fit,foot,freeSpot,host,resolve,shift,sit,syncPerson,zoom} from './studio/placement.js';
 import {build} from './studio/build.js';
 import './studio/netui.js';
+import {saveNet} from './studio/network.js';
 import {exportar,sway} from './studio/export.js';
 import {panel} from './studio/panels.js';
 let fdrag=null;
+save();saveNet();
 const redo=(p=true)=>{build();if(p)panel();save()};
 $('side').addEventListener('change',e=>{if(busy)return;const d=e.target.dataset,v=e.target.value;
  if(d.v){pc.view[d.v]=e.target.type==='checkbox'?e.target.checked:v;redo(false)}

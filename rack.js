@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 import {T,GROUPS,SIZES,SERVICES} from './data/rack.js';
+import {capture} from './capture.js';
+import {downloader} from './download.js';
 let S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};
 const def=i=>{const d=T[i.t];return{...d,n:i.name??d.n,h:i.h??d.h,lo:i.lo??d.lo,hi:i.hi??d.hi,c:i.col??d.c,wh:i.wh??(i.t==='upsm'?50:i.t==='ups'?200:0)}};
 const example=()=>{const mk=(t,u,svc=[])=>({id:S.next++,t,u,svc});S.size=12;S.width=19;S.items=[mk('ups',0),mk('gpu',2,['Plex','arr-stack','Nextcloud','Immich','Docker','Nginx Proxy Manager','Crafty','Mealie']),mk('nas',7),mk('switch',10),mk('router',11)];S.sel=S.items[1].id};
@@ -113,8 +115,23 @@ ren.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-
  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);S.sel=ray.intersectObjects(meshes)[0]?.object.userData.id??null;refresh()};
 new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(view);
 addEventListener('themechange',()=>{theme();build()});
+// foto o GIF del rack: los movimientos dan vueltas completas para que el bucle cierre
+let exporting=false;
+function still(p){
+ packets.forEach(k=>k.p.position.copy(k.curve.getPoint((k.o+p)%1)));
+ air.forEach(a=>a.position.set(a.userData.x,a.userData.y,DP/2+1-((a.userData.o+p*2)%1)*(DP+2)));
+ spins.forEach((f,k)=>f.rotation.z=p*Math.PI*8);
+ leds.forEach((l,k)=>l.visible=Math.sin(p*Math.PI*12+k*1.7)>-.6);
+ ren.render(scene,cam)}
+async function exportRack(gif){if(exporting)return;exporting=true;const note=m=>$('rexp').textContent=m,selected=S.sel;note('Generando…');
+ S.sel=null;build();
+ try{const blob=await capture({renderer:ren,camera:cam,gif,frame:still,progress:n=>note(`Generando GIF… ${n} %`)});
+  const dl=await downloader;if(!dl)note('Aquí no se puede descargar.');else{await dl.save({filename:'mi-rack.'+(gif?'gif':'png'),data:blob});note('Listo.')}
+ }catch(e){note('No se ha guardado: '+(e?.message||'cancelado'))}
+ S.sel=selected;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(view.clientWidth,view.clientHeight);cam.aspect=view.clientWidth/view.clientHeight;cam.updateProjectionMatrix();exporting=false;build()}
+$('rpng').onclick=()=>exportRack(false);$('rgif').onclick=()=>exportRack(true);
 const clock=new THREE.Clock();let t=0;
-ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.1);t+=dt;ctl.update();
+ren.setAnimationLoop(()=>{if(exporting)return;const dt=Math.min(clock.getDelta(),.1);t+=dt;ctl.update();
  packets.forEach(k=>k.p.position.copy(k.curve.getPoint((k.o+t*.35)%1)));
  air.forEach(p=>p.position.set(p.userData.x,p.userData.y,DP/2+1-((p.userData.o+t*(.2+load()*.6))%1)*(DP+2)));
  let off=false;
@@ -122,8 +139,8 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.1);t+=dt;ctl.updat
  if(!off)spins.forEach(f=>f.rotation.z+=dt*(3+load()*14));
  leds.forEach((l,k)=>{l.visible=!off&&Math.sin(t*(2+load()*14)+k*1.7)>-.6});
  ren.render(scene,cam)});
-function start(saved){if(saved?.items)S=saved;else{try{const s=JSON.parse(localStorage.getItem('hl3d'));s?.items?S=s:example()}catch{example()}}
- S.width??=19;S.items=S.items.filter(i=>T[i.t]);$('load').value=S.load;$('amb').value=S.amb;$('price').value=S.price;theme();syncSize();setMode(S.mode);frameRack()}
-addEventListener('restore',()=>{S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};start()});
+function start(saved,framed){if(saved?.items)S=saved;else{try{const s=JSON.parse(localStorage.getItem('hl3d'));s?.items?S=s:example()}catch{example()}}
+ S.width??=19;S.items=S.items.filter(i=>T[i.t]);$('load').value=S.load;$('amb').value=S.amb;$('price').value=S.price;theme();syncSize();setMode(S.mode);if(framed!==S.width+'-'+S.size)frameRack()}
+addEventListener('restore',()=>{const framed=S.width+'-'+S.size;S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};start(null,framed)});
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

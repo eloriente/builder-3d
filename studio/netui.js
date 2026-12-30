@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import {NODES} from '../data/net.js';
 import {$,tab} from './state.js';
-import {cam,ctl,picks,ren,scene} from './stage.js';
+import {cam,ctl,picks,ren} from './stage.js';
 import {net,node,below,saveNet,resetNet} from './network.js';
 import {build} from './build.js';
-import {panel,downloads} from './panels.js';
+import {panel} from './panels.js';
 
 const redo=(p=true)=>{build();if(p)panel();saveNet()};
 
@@ -21,7 +21,7 @@ $('side').addEventListener('change',e=>{if(tab!=='net')return;const d=e.target.d
 
 const freeSpot=(x,z)=>{for(let r=3.5;r<30;r+=3.5)for(let k=0;k<8;k++){const a=Math.PI/2+k*Math.PI/4,p={x:Math.round(x+Math.cos(a)*r),z:Math.round(z+Math.sin(a)*r)};if(net.nodes.every(n=>Math.hypot(n.x-p.x,n.z-p.z)>=3.2))return p}return{x,z}};
 
-$('side').addEventListener('click',async e=>{if(tab!=='net')return;const d=e.target.dataset,n=node(net.sel);
+$('side').addEventListener('click',e=>{if(tab!=='net')return;const d=e.target.dataset,n=node(net.sel);
  if(d.nadd){const parent=n??net.nodes.find(o=>o.t==='switch')??net.nodes.find(o=>o.t==='router')??net.nodes[0];
   const added={id:net.next++,t:d.nadd,name:NODES[d.nadd],ip:'',vlan:parent.t==='internet'?net.vlans[0].id:parent.vlan,up:parent.id,...freeSpot(parent.x,parent.z),svc:'',ts:false,tun:false,port:false};
   net.nodes.push(added);net.sel=added.id;redo()}
@@ -30,10 +30,7 @@ $('side').addEventListener('click',async e=>{if(tab!=='net')return;const d=e.tar
  if(d.ndo==='copy'&&n){const c={...n,id:net.next++,ip:'',...freeSpot(n.x,n.z)};net.nodes.push(c);net.sel=c.id;redo()}
  if(d.ndo==='del'&&n&&n.t!=='internet'){for(const o of net.nodes)if(o.up===n.id)o.up=n.up;net.nodes=net.nodes.filter(o=>o!==n);net.sel=null;redo()}
  if(d.ndo==='reset'&&e.target.dataset.sure){resetNet();redo()}
- else if(d.ndo==='reset'){e.target.dataset.sure=1;e.target.textContent='¿Seguro? Pulsa otra vez'}
- if(d.ndo==='png'){const say=t=>$('nmsg')&&($('nmsg').textContent=t),dl=downloads();if(!dl)return say('Aquí no se puede descargar.');
-  try{const sel=net.sel;net.sel=null;build();ren.render(scene,cam);const blob=await new Promise(r=>ren.domElement.toBlob(r,'image/png'));net.sel=sel;build();
-   await dl.save({filename:'mi-red.png',data:blob});say('Listo.')}catch(err){say('No se ha guardado: '+(err?.message||'cancelado'))}}});
+ else if(d.ndo==='reset'){e.target.dataset.sure=1;e.target.textContent='¿Seguro? Pulsa otra vez'}});
 
 // arrastrar nodos sobre el suelo
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();let drag=null;

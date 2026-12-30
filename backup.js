@@ -1,7 +1,7 @@
 // Copia de seguridad: exporta e importa todo lo montado como un archivo JSON.
 import { downloader } from './download.js';
+import { KEYS, snapshot, apply } from './store.js';
 
-const KEYS = ['hl3d', 'hl3d-pc', 'hl3d-setup', 'hl3d-amb', 'hl3d-net'];
 const $ = id => document.getElementById(id);
 
 $('theme').insertAdjacentHTML('beforebegin', '<button id="backup">⇅ Copia</button>');
@@ -15,22 +15,7 @@ const say = text => { $('bk-msg').textContent = text; };
 // los textos importados acaban en el HTML de los paneles: fuera los caracteres que podrían romperlo
 const clean = (key, value) => typeof value === 'string' ? value.replace(/[<>"`]/g, '') : value;
 
-function snapshot() {
-  const data = {};
-  for (const key of KEYS) {
-    const raw = localStorage.getItem(key);
-    if (raw) data[key] = JSON.parse(raw);
-  }
-  return { app: 'builder-3d', version: 1, data };
-}
-
-function apply(data) {
-  for (const key of KEYS) {
-    if (data[key]) localStorage.setItem(key, JSON.stringify(data[key]));
-    else localStorage.removeItem(key);
-  }
-  dispatchEvent(new Event('restore'));
-}
+const pack = () => ({ app: 'builder-3d', version: 1, data: snapshot() });
 
 $('backup').onclick = () => { say(''); $('bk').showModal(); };
 $('bk-close').onclick = () => $('bk').close();
@@ -39,7 +24,7 @@ $('bk-out').onclick = async () => {
   try {
     const downloads = await downloader;
     if (!downloads) return say('Aquí no se puede descargar.');
-    const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(pack(), null, 2)], { type: 'application/json' });
     await downloads.save({ filename: 'builder-3d.json', data: blob });
     say('Copia exportada.');
   } catch (e) {
@@ -55,7 +40,7 @@ $('bk-in').onchange = async e => {
   try {
     const parsed = JSON.parse(await file.text(), clean);
     if (parsed?.app !== 'builder-3d' || !KEYS.some(key => parsed.data?.[key])) throw new Error('no es una copia de Builder 3D');
-    previous = snapshot().data;
+    previous = snapshot();
     apply({ 'hl3d-net': previous['hl3d-net'], ...parsed.data }); // las copias antiguas no traen mapa de red
     say('Copia importada.');
   } catch (err) {

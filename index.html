@@ -18,11 +18,13 @@
 <label>Temperatura ambiente: <b id="ambv"></b><input id="amb" type="range" min="15" max="40" value="23"></label>
 <label>Precio kWh (€)<input id="price" type="number" step="0.01" min="0" value="0.15"></label>
 <h2>Resumen estimado</h2><dl id="stats"></dl>
-<p class="note">Consumos, temperaturas y autonomía son aproximaciones, no medidas reales.</p></aside>
+<p class="note">Consumos, temperaturas y autonomía son aproximaciones, no medidas reales.</p>
+<h2>Exportar (16:9)</h2><div class="row"><button id="rpng">Imagen PNG</button><button id="rgif">GIF en bucle</button></div><p id="rexp" role="status"></p></aside>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/","gifenc":"https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js"}}</script>
 <script type="module" src="fold.js"></script>
 <script type="module" src="rack.js"></script>
 <script type="module" src="studio.js"></script>
 <script type="module" src="backup.js"></script>
+<script type="module" src="history.js"></script>
 </body></html>
