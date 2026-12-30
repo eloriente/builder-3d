@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Builder 3D</title>
+<meta name="claude:search" content="Builder 3D: constructor en 3D de racks de 10 y 19 pulgadas, PCs, setups de escritorio y habitaciones isométricas. Simula red, calor y apagones, comprueba compatibilidad de componentes y exporta imagen o GIF. Tiene modo claro y oscuro.">
+<link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('hl3d-theme')||'light'}catch{}</script>
+</head><body>
+<header><h1>Builder <b>3D</b></h1>
+<nav id="tabs"><button data-t="rack" aria-pressed="true">Rack</button><button data-t="pc">PC</button><button data-t="setup">Setup</button><button data-t="amb">Ambiente</button></nav>
+<button id="theme"></button></header>
+<div id="rk">
+<aside><h2>Formato de rack</h2><select id="size" class="wide"></select>
+<div id="cat"></div></aside>
+<main id="view"><div id="tools"><div id="modes"><button data-m="build" aria-pressed="true">Construir</button><button data-m="net">Red</button><button data-m="heat">Temperatura</button><button data-m="power">Apagón</button></div><button id="preset">Cargar ejemplo</button><button id="clear">Vaciar</button></div><div id="msg"></div></main>
+<aside><h2>Equipo seleccionado</h2><div id="sel"></div>
+<h2>Simulación</h2>
+<label>Carga del sistema: <b id="loadv"></b><input id="load" type="range" min="0" max="100" value="30"></label>
+<label>Temperatura ambiente: <b id="ambv"></b><input id="amb" type="range" min="15" max="40" value="23"></label>
+<label>Precio kWh (€)<input id="price" type="number" step="0.01" min="0" value="0.15"></label>
+<h2>Resumen estimado</h2><dl id="stats"></dl>
+<p class="note">Consumos, temperaturas y autonomía son aproximaciones, no medidas reales.</p></aside>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+<script type="module" src="fold.js"></script>
+<script type="module" src="rack.js"></script>
+<script type="module" src="studio.js"></script>
+</body></html>
