@@ -33,6 +33,14 @@ El botón **Copia** exporta e importa todos tus diseños como un archivo JSON.
 
 La pestaña **Red** parte de una red de ejemplo editable: nodos, IPs, VLANs, conexiones, Tailscale, Cloudflare Tunnel y puertos abiertos. Los tipos de nodo y el ejemplo están en `data/net.js`.
 
+## Más herramientas
+
+- **Deshacer y rehacer** (↶ ↷, Ctrl+Z / Ctrl+Y).
+- **Lista de compra** (☰) con lo pendiente, y descarga de la documentación del homelab en Markdown.
+- **Diseños guardados** (⇅) para comparar versiones.
+- **Vistas conectadas:** tu PC puede ir al rack y al setup, y los equipos del rack al mapa de red.
+- **Imagen y GIF** en Rack, Ambiente y Red.
+
 ## Archivos
 
 | Archivo | Contenido |
@@ -44,7 +52,9 @@ La pestaña **Red** parte de una red de ejemplo editable: nodos, IPs, VLANs, con
 | `studio.js` | Entrada de PC, Setup y Ambiente: eventos y animación |
 | `studio/` | Estado, escena 3D, setup, ambiente, colocación, paneles y exportación |
 | `fold.js` | Acordeones de los paneles |
-| `backup.js`, `download.js` | Copia de seguridad y descarga de archivos |
+| `store.js`, `history.js`, `backup.js` | Datos guardados, deshacer/rehacer, copias y diseños |
+| `summary.js`, `built.js` | Lista de compra y el PC montado |
+| `capture.js`, `download.js` | Imagen/GIF y descarga de archivos |
 
 ## Añadir cosas
 

@@ -1,5 +1,5 @@
 // Lo que se guarda en el navegador: leerlo entero y volver a aplicarlo.
-export const KEYS = ['hl3d', 'hl3d-pc', 'hl3d-setup', 'hl3d-amb', 'hl3d-net'];
+export const KEYS = ['hl3d', 'hl3d-pc', 'hl3d-setup', 'hl3d-amb', 'hl3d-net', 'hl3d-buy'];
 
 export const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 export const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin almacenamiento */ } };

@@ -13,6 +13,7 @@ const redo=(p=true)=>{build();if(p)panel();saveNet()};
 
 $('side').addEventListener('change',e=>{if(tab!=='net')return;const d=e.target.dataset,check=e.target.type==='checkbox',value=check?e.target.checked:e.target.value;
  if(d.nv){net.view[d.nv]=value;redo(false)}
+ if(d.rule){net.rules={...net.rules,[d.rule]:value};redo()}
  if(d.vf){const v=net.vlans.find(v=>v.id===+d.id);v[d.vf]=d.vf==='name'?value.trim()||v.name:value;redo()}
  const n=node(net.sel);if(!d.nf||!n)return;
  if(d.nf==='vlan')n.vlan=+value;

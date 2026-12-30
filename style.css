@@ -40,4 +40,5 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 dialog::backdrop{background:#0006}dialog h2{margin-top:0}
 label.file{margin:0;border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}label.file:hover{border-color:var(--acc)}
 .vlan{display:grid;grid-template-columns:40px 1fr auto;gap:6px;align-items:center;margin-bottom:6px}.vlan input{margin:0;min-width:0}.vlan input[type=color]{width:40px}
-#undo,#redo{min-width:38px}#undo:disabled,#redo:disabled{opacity:.4;cursor:default}
+header button span{pointer-events:none}#undo,#redo{min-width:38px}#undo:disabled,#redo:disabled{opacity:.4;cursor:default}
+#sum{width:min(520px,94vw);max-height:86vh}.buy{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}.buy small{display:block;color:var(--mute)}.buy>label,.buy>span{flex:1;min-width:0;margin:0}.buy input[type=number]{width:90px;margin:0;flex:none}#ds-name{flex:1;margin:0}fieldset{border:1px solid var(--line);border-radius:9px;margin:0 0 8px}@media(max-width:1150px){header button span.lbl{display:none}header>button{min-width:38px}#tabs button{padding:6px 11px}header{gap:6px}}

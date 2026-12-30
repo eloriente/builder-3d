@@ -53,7 +53,7 @@ export function netScene(){
  scene.background=new THREE.Color(css('--scene'));
  world.add(new THREE.HemisphereLight(0xffffff,0x6b6258,1.9));const sun=new THREE.DirectionalLight(0xffffff,1.3);sun.position.set(8,16,10);world.add(sun);
  world.add(new THREE.GridHelper(50,50,css('--grid'),css('--grid')));
- const {view}=net,out=n=>view.focus!==''&&n.vlan!==+view.focus&&n.t!=='internet';
+ const {view}=net,out=n=>view.focus!==''&&n.vlan!==+view.focus&&!net.rules?.[view.focus+'>'+n.vlan]&&n.t!=='internet';
  const at=(n,y=.3)=>new THREE.Vector3(n.x,y,n.z);
  for(const n of net.nodes){const g=new THREE.Group(),dim=out(n);g.position.set(n.x,0,n.z);g.userData.n=n.id;
   const pad=Cy(g,1.5,.12,M(n.t==='internet'?0x93c5fd:vlan(n.vlan).color,{transparent:true,opacity:dim?.15:.55}),0,.06);pad.castShadow=false;
@@ -87,6 +87,8 @@ export function netPanel(){
  <h2>Añadir</h2><p class="note">Se conecta al nodo seleccionado.</p><div class="cat">${Object.entries(NODES).filter(([k])=>k!=='internet').map(([k,l])=>`<button data-nadd="${k}">${l}</button>`).join('')}</div>
  <h2>Desde el rack</h2><p class="note">Añade al mapa los equipos del rack que aún no estén.</p><button data-ndo="rack">Traer equipos del rack</button><p id="nmsg" role="status"></p>
  <h2>VLANs</h2>${net.vlans.map(x=>`<div class="vlan"><input type="color" data-vf="color" data-id="${x.id}" value="${x.color}" aria-label="Color"><input data-vf="name" data-id="${x.id}" value="${esc(x.name)}" maxlength="24" aria-label="Nombre"><button data-vdel="${x.id}" aria-label="Quitar VLAN" ${net.vlans.length<2?'disabled':''}>✕</button></div>`).join('')}<button data-ndo="vlan">+ VLAN</button>
+ <h2>Reglas entre VLANs</h2><p class="note">Marca a quién puede acceder cada una. Al resaltar una VLAN se ven también las que alcanza. Es una anotación: no configura tu firewall.</p>
+ ${net.vlans.map(a=>`<fieldset><legend>${esc(a.name)} accede a</legend>${net.vlans.filter(b=>b!==a).map(b=>`<label class="chk"><input type="checkbox" data-rule="${a.id}>${b.id}" ${net.rules?.[a.id+'>'+b.id]?'checked':''}>${esc(b.name)}</label>`).join('')}</fieldset>`).join('')}
  <h2>Vista</h2><label>Resaltar VLAN<select data-nv="focus"><option value="">Todas</option>${net.vlans.map(x=>`<option value="${x.id}" ${String(x.id)===String(v.focus)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  ${chk('labels','Nombres')}${chk('ips','Direcciones IP')}${chk('traffic','Tráfico animado')}${chk('tun','Cloudflare Tunnel (naranja)')}${chk('ts','Tailscale (morado)')}
  <div class="row"><button data-do="png">Imagen PNG</button><button data-do="gif">GIF en bucle</button><button data-ndo="reset">Restaurar ejemplo</button></div><p id="exp" role="status"></p>`}

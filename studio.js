@@ -58,6 +58,7 @@ ren.setAnimationLoop(()=>{const dt=clock.getDelta();if(busy||tab==='rack')return
 addEventListener('restore',()=>{loadPC();loadSetup();loadAmb();setFsel(null);if(tab!=='rack'){build();panel()}});
 
 // ---------- tema ----------
-const themeBtn=()=>$('theme').textContent=document.documentElement.dataset.theme==='dark'?'☀︎ Claro':'☾ Oscuro';themeBtn();
+const themeBtn=()=>$('theme').innerHTML=document.documentElement.dataset.theme==='dark'?'☀︎<span class="lbl"> Claro</span>':'☾<span class="lbl"> Oscuro</span>';themeBtn();
+$('theme').setAttribute('aria-label','Cambiar tema');
 $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('hl3d-theme',t)}catch{}themeBtn();dispatchEvent(new Event('themechange'))};
 addEventListener('themechange',()=>{if(tab!=='rack'&&!busy)build()});
