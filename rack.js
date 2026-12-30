@@ -6,6 +6,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 import {T,GROUPS,SIZES,SERVICES} from './data/rack.js';
 import {capture} from './capture.js';
 import {downloader} from './download.js';
+import {builtPC} from './built.js';
 let S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};
 const def=i=>{const d=T[i.t];return{...d,n:i.name??d.n,h:i.h??d.h,lo:i.lo??d.lo,hi:i.hi??d.hi,c:i.col??d.c,wh:i.wh??(i.t==='upsm'?50:i.t==='ups'?200:0)}};
 const example=()=>{const mk=(t,u,svc=[])=>({id:S.next++,t,u,svc});S.size=12;S.width=19;S.items=[mk('ups',0),mk('gpu',2,['Plex','arr-stack','Nextcloud','Immich','Docker','Nginx Proxy Manager','Crafty','Mealie']),mk('nas',7),mk('switch',10),mk('router',11)];S.sel=S.items[1].id};
@@ -88,8 +89,9 @@ const HELP={build:'Arrastra para girar · rueda para zoom · clic para editar un
 const save=()=>{try{localStorage.setItem('hl3d',JSON.stringify(S))}catch{}};
 const refresh=()=>{build();save()};
 function place(i){const h=def(i).h;let u=0;while(u<S.size&&!free(u,h))u++;if(u>=S.size){say('No hay hueco: quita algo o usa un rack mayor.');return}i.u=u;S.items.push(i);S.sel=i.id;say(HELP[S.mode]);refresh()}
-function catalog(){const c=$('cat');c.innerHTML=Object.entries(GROUPS).map(([n,l])=>{const list=l.filter(k=>S.width===19||T[k].m);return list.length?`<h2>${n}</h2><div class="cat">${list.map(k=>`<button data-add="${k}">${T[k].n}<small>${T[k].h}U · ${T[k].hi?T[k].lo+'-'+T[k].hi+' W':'pasivo'}</small></button>`).join('')}</div>`:''}).join('')+'<button class="wide" data-add="custom">+ Equipo personalizado</button>'}
-$('cat').onclick=e=>{const b=e.target.closest('[data-add]');if(b)place({id:S.next++,t:b.dataset.add,u:0,svc:[]})};
+function catalog(){const c=$('cat');c.innerHTML=Object.entries(GROUPS).map(([n,l])=>{const list=l.filter(k=>S.width===19||T[k].m);return list.length?`<h2>${n}</h2><div class="cat">${list.map(k=>`<button data-add="${k}">${T[k].n}<small>${T[k].h}U · ${T[k].hi?T[k].lo+'-'+T[k].hi+' W':'pasivo'}</small></button>`).join('')}</div>`:''}).join('')+(S.width===19?'<button class="wide" data-add="mypc">+ Mi PC (el de la pestaña PC)</button>':'')+'<button class="wide" data-add="custom">+ Equipo personalizado</button>'}
+$('cat').onclick=e=>{const b=e.target.closest('[data-add]');if(b)place(b.dataset.add==='mypc'?myPC():{id:S.next++,t:b.dataset.add,u:0,svc:[]})};
+const myPC=()=>{const{sel,led}=builtPC();const gpu=sel.gpu,cpu=sel.cpu;return{id:S.next++,t:'gpu',u:0,svc:[],name:'Mi PC',lo:gpu.w?55:35,hi:Math.round(cpu.w+gpu.w+90),col:led}};
 $('sel').onclick=e=>{const a=e.target.dataset.a;if(a===undefined)return;const i=S.items.find(i=>i.id===S.sel);
  if(a==='c')return place({...i,id:S.next++,svc:[...i.svc]});const d=+a,h=def(i).h;
  if(!d){S.items=S.items.filter(o=>o!==i);S.sel=null}else{const u=i.u+d;if(free(u,h,i))i.u=u;else{const o=S.items.find(o=>o!==i&&(d>0?o.u===i.u+h:o.u+def(o).h===i.u));
@@ -124,11 +126,11 @@ function still(p){
  leds.forEach((l,k)=>l.visible=Math.sin(p*Math.PI*12+k*1.7)>-.6);
  ren.render(scene,cam)}
 async function exportRack(gif){if(exporting)return;exporting=true;const note=m=>$('rexp').textContent=m,selected=S.sel;note('Generando…');
- S.sel=null;build();
+ S.sel=null;build();const home=cam.position.clone();cam.position.sub(ctl.target).multiplyScalar(1.15).add(ctl.target);cam.lookAt(ctl.target);
  try{const blob=await capture({renderer:ren,camera:cam,gif,frame:still,progress:n=>note(`Generando GIF… ${n} %`)});
   const dl=await downloader;if(!dl)note('Aquí no se puede descargar.');else{await dl.save({filename:'mi-rack.'+(gif?'gif':'png'),data:blob});note('Listo.')}
  }catch(e){note('No se ha guardado: '+(e?.message||'cancelado'))}
- S.sel=selected;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(view.clientWidth,view.clientHeight);cam.aspect=view.clientWidth/view.clientHeight;cam.updateProjectionMatrix();exporting=false;build()}
+ cam.position.copy(home);S.sel=selected;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(view.clientWidth,view.clientHeight);cam.aspect=view.clientWidth/view.clientHeight;cam.updateProjectionMatrix();exporting=false;build()}
 $('rpng').onclick=()=>exportRack(false);$('rgif').onclick=()=>exportRack(true);
 const clock=new THREE.Clock();let t=0;
 ren.setAnimationLoop(()=>{if(exporting)return;const dt=Math.min(clock.getDelta(),.1);t+=dt;ctl.update();

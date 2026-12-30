@@ -1,6 +1,8 @@
 // Eventos del mapa de red: panel, arrastre de nodos y exportación.
 import * as THREE from 'three';
 import {NODES} from '../data/net.js';
+import {T as RACK} from '../data/rack.js';
+import {read} from '../store.js';
 import {$,tab} from './state.js';
 import {cam,ctl,picks,ren} from './stage.js';
 import {net,node,below,saveNet,resetNet} from './network.js';
@@ -26,11 +28,21 @@ $('side').addEventListener('click',e=>{if(tab!=='net')return;const d=e.target.da
   const added={id:net.next++,t:d.nadd,name:NODES[d.nadd],ip:'',vlan:parent.t==='internet'?net.vlans[0].id:parent.vlan,up:parent.id,...freeSpot(parent.x,parent.z),svc:'',ts:false,tun:false,port:false};
   net.nodes.push(added);net.sel=added.id;redo()}
  if(d.vdel&&net.vlans.length>1){const id=+d.vdel;net.vlans=net.vlans.filter(v=>v.id!==id);for(const o of net.nodes)if(o.vlan===id)o.vlan=net.vlans[0].id;if(+net.view.focus===id)net.view.focus='';redo()}
+ if(d.ndo==='rack'){const n=importRack();redo();$('nmsg').textContent=n?`${n} equipos traídos del rack.`:'No hay equipos nuevos que traer.'}
  if(d.ndo==='vlan'){const id=Math.max(...net.vlans.map(v=>v.id))+10;net.vlans.push({id,name:'VLAN '+id,color:'#'+new THREE.Color().setHSL(Math.random(),.65,.55).getHexString()});redo()}
  if(d.ndo==='copy'&&n){const c={...n,id:net.next++,ip:'',...freeSpot(n.x,n.z)};net.nodes.push(c);net.sel=c.id;redo()}
  if(d.ndo==='del'&&n&&n.t!=='internet'){for(const o of net.nodes)if(o.up===n.id)o.up=n.up;net.nodes=net.nodes.filter(o=>o!==n);net.sel=null;redo()}
  if(d.ndo==='reset'&&e.target.dataset.sure){resetNet();redo()}
  else if(d.ndo==='reset'){e.target.dataset.sure=1;e.target.textContent='¿Seguro? Pulsa otra vez'}});
+
+// trae al mapa los equipos del rack que tienen red y aún no están
+const KIND={router:'router',fw:'firewall',switch:'switch',sw8:'switch',nas:'nas',nas2:'nas',jbod:'nas',server:'server',server2:'server',gpu:'server',mini:'server',custom:'server',pi:'pi',jetson:'pi',kvm:'iot'};
+function importRack(){const items=(read('hl3d')?.items??[]).filter(i=>KIND[i.t]&&!net.nodes.some(n=>n.rack===i.id));
+ const order=['router','firewall','switch'],rank=i=>(order.indexOf(KIND[i.t])+1)||9;items.sort((a,b)=>rank(a)-rank(b));
+ const first=(...types)=>types.map(t=>net.nodes.find(n=>n.t===t)).find(Boolean)??net.nodes[0];
+ for(const i of items){const t=KIND[i.t],parent=t==='router'?first('internet'):t==='firewall'||t==='switch'?first('firewall','router'):first('switch','router');
+  net.nodes.push({id:net.next++,rack:i.id,t,name:i.name??RACK[i.t].n,ip:'',vlan:parent.t==='internet'?net.vlans[0].id:parent.vlan,up:parent.id,...freeSpot(parent.x,parent.z),svc:(i.svc??[]).join(', '),ts:false,tun:false,port:false})}
+ return items.length}
 
 // arrastrar nodos sobre el suelo
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();let drag=null;

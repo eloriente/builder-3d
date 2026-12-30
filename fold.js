@@ -4,7 +4,7 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('hl3d-acc'))||{}}catch{}
 const isOpen=k=>saved[k]??OPEN.includes(k);
 function fold(box){for(const h of [...box.children].filter(e=>e.tagName==='H2')){
  const d=document.createElement('details'),s=document.createElement('summary');d.className='acc';d.dataset.acc=s.textContent=h.textContent;d.open=isOpen(d.dataset.acc);d.append(s);
- while(h.nextSibling&&h.nextSibling.tagName!=='H2'&&!(h.nextSibling.dataset&&h.nextSibling.dataset.add==='custom'))d.append(h.nextSibling);
+ while(h.nextSibling&&h.nextSibling.tagName!=='H2'&&!(h.nextSibling.dataset&&['mypc','custom'].includes(h.nextSibling.dataset.add)))d.append(h.nextSibling);
  h.replaceWith(d)}}
 const run=()=>{document.querySelectorAll('aside,#cat,#sel').forEach(fold);
  for(const d of document.querySelectorAll('details.part[data-acc]:not([data-ready])')){d.dataset.ready=1;d.open=isOpen(d.dataset.acc)}};

@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import {B,Cy,M,anim,glow,picks,screen,world} from './stage.js';
 import {WOOD} from '../data/studio.js';
 import {amb,setup,tab} from './state.js';
+import {builtPC} from '../built.js';
 export function monitor(g,w,h,hue){Cy(g,.7,.08,0x22262e,0,.04);B(g,.18,1.3,.12,0x22262e,0,.7,-.15);B(g,w,h,.14,0x111318,0,.75+h/2);screen(g,w-.14,h-.14,.75+h/2,hue)}
 export function item(t){const g=new THREE.Group();
  if(t==='mon24')monitor(g,3.6,2.1,220);if(t==='mon27')monitor(g,4.2,2.4,260);if(t==='uw')monitor(g,5.8,2.5,200);if(t==='vert')monitor(g,2.1,3.6,150);
- if(t==='tower'){B(g,1.5,3,2.9,M(0x15181e),0,1.5);const gl=glow(amb.rgb);for(const y of[.7,1.55,2.4]){const f=new THREE.Mesh(new THREE.TorusGeometry(.32,.05,8,24),gl);f.position.set(0,y,1.47);g.add(f)}}
+ if(t==='tower'){const built=builtPC();B(g,1.5,3,2.9,M(built.sel.case.col),0,1.5);const gl=glow(built.led);for(const y of[.7,1.55,2.4]){const f=new THREE.Mesh(new THREE.TorusGeometry(.32,.05,8,24),gl);f.position.set(0,y,1.47);g.add(f)}}
  if(t==='laptop'){B(g,3,.1,2,0x9aa3b2,0,.05);const l=new THREE.Group();B(l,3,1.9,.1,0x9aa3b2,0,.95);screen(l,2.8,1.7,.95,190);l.position.set(0,.1,-1);l.rotation.x=-.2;g.add(l)}
  if(t==='kb'){B(g,3.8,.18,1.3,0x1b1f27,0,.09);B(g,3.9,.04,1.4,glow(amb.rgb),0,.02);for(let r=0;r<4;r++)for(let k=0;k<13;k++)B(g,.22,.1,.22,0x3a4150,-1.65+k*.275,.22,-.43+r*.29)}
  if(t==='mouse'){const m=new THREE.Mesh(new THREE.SphereGeometry(.34,20,14),M(0x20242c));m.scale.set(1,.55,1.6);m.position.y=.17;m.castShadow=true;g.add(m)}

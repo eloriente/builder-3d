@@ -85,6 +85,7 @@ export function netPanel(){
  const open=net.nodes.filter(o=>o.port);
  return `${open.length?`<p class="err">✕ Con puerto abierto (línea roja): ${open.map(o=>esc(o.name)).join(', ')}</p>`:'<p class="ok">✓ Ningún puerto abierto</p>'}<h2>Nodo seleccionado</h2>${sel}
  <h2>Añadir</h2><p class="note">Se conecta al nodo seleccionado.</p><div class="cat">${Object.entries(NODES).filter(([k])=>k!=='internet').map(([k,l])=>`<button data-nadd="${k}">${l}</button>`).join('')}</div>
+ <h2>Desde el rack</h2><p class="note">Añade al mapa los equipos del rack que aún no estén.</p><button data-ndo="rack">Traer equipos del rack</button><p id="nmsg" role="status"></p>
  <h2>VLANs</h2>${net.vlans.map(x=>`<div class="vlan"><input type="color" data-vf="color" data-id="${x.id}" value="${x.color}" aria-label="Color"><input data-vf="name" data-id="${x.id}" value="${esc(x.name)}" maxlength="24" aria-label="Nombre"><button data-vdel="${x.id}" aria-label="Quitar VLAN" ${net.vlans.length<2?'disabled':''}>✕</button></div>`).join('')}<button data-ndo="vlan">+ VLAN</button>
  <h2>Vista</h2><label>Resaltar VLAN<select data-nv="focus"><option value="">Todas</option>${net.vlans.map(x=>`<option value="${x.id}" ${String(x.id)===String(v.focus)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  ${chk('labels','Nombres')}${chk('ips','Direcciones IP')}${chk('traffic','Tráfico animado')}${chk('tun','Cloudflare Tunnel (naranja)')}${chk('ts','Tailscale (morado)')}
