@@ -1,0 +1,7 @@
+services:
+  builder-3d:
+    build: .
+    container_name: builder-3d
+    ports:
+      - "3500:80"
+    restart: unless-stopped

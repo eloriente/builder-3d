@@ -17,6 +17,14 @@ python3 -m http.server 8000
 
 Abre http://localhost:8000. Three.js y gifenc se cargan desde jsDelivr (hace falta conexión).
 
+## Docker
+
+```bash
+docker compose up -d --build
+```
+
+Abre http://localhost:3500.
+
 ## Archivos
 
 | Archivo | Contenido |
