@@ -6,6 +6,8 @@ RUN npm install --no-save three@0.161.0 gifenc@1.0.3
 # Etapa 2: servidor estático
 FROM nginx:alpine
 COPY index.html *.css *.js /usr/share/nginx/html/
+COPY data /usr/share/nginx/html/data
+COPY studio /usr/share/nginx/html/studio
 COPY --from=vendor /v/node_modules/three/build/three.module.js /usr/share/nginx/html/vendor/three/build/
 COPY --from=vendor /v/node_modules/three/examples/jsm /usr/share/nginx/html/vendor/three/examples/jsm
 COPY --from=vendor /v/node_modules/gifenc/dist/gifenc.esm.js /usr/share/nginx/html/vendor/

@@ -33,13 +33,17 @@ El botón **Copia** exporta e importa todos tus diseños como un archivo JSON.
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Estructura de la página |
-| `style.css` | Estilos y temas claro/oscuro |
-| `rack.js` | Constructor de rack |
-| `pc.js` | Catálogo y modelos del PC |
-| `studio.js` | PC (panel), Setup y Ambiente |
+| `index.html`, `style.css` | Estructura y estilos |
+| `data/` | Catálogos: `rack.js`, `pc.js`, `studio.js` (setup y ambiente) |
+| `rack.js` | Vista Rack |
+| `pc.js` | Modelos 3D y compatibilidad del PC |
+| `studio.js` | Entrada de PC, Setup y Ambiente: eventos y animación |
+| `studio/` | Estado, escena 3D, setup, ambiente, colocación, paneles y exportación |
 | `fold.js` | Acordeones de los paneles |
-| `backup.js` | Exportar e importar la configuración |
-| `download.js` | Descarga de archivos |
+| `backup.js`, `download.js` | Copia de seguridad y descarga de archivos |
 
-Precios, consumos, temperaturas y medidas son orientativos. Los datos se guardan en el navegador (`localStorage`).
+## Añadir cosas
+
+- **Equipo de rack:** una entrada en `T` y su clave en `GROUPS` (`data/rack.js`).
+- **Componente de PC:** una entrada al final de su lista (`data/pc.js`).
+- **Objeto de Setup o mueble:** nombre en `data/studio.js` y su modelo 3D en `studio/setup.js` o `studio/ambient.js`.
