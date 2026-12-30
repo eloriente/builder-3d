@@ -15,7 +15,7 @@ No hay build ni dependencias que instalar. Usa módulos ES, así que necesita un
 python3 -m http.server 8000
 ```
 
-Abre http://localhost:8000. Three.js y gifenc se cargan desde jsDelivr (hace falta conexión).
+Abre http://localhost:8000. En local, Three.js y gifenc se cargan desde jsDelivr. La imagen de Docker los lleva dentro y funciona sin internet (solo se necesita al construirla).
 
 ## Docker
 
@@ -24,6 +24,10 @@ docker compose up -d --build
 ```
 
 Abre http://localhost:3500.
+
+## Copia de seguridad
+
+El botón **Copia** exporta e importa todos tus diseños como un archivo JSON.
 
 ## Archivos
 
@@ -35,5 +39,7 @@ Abre http://localhost:3500.
 | `pc.js` | Catálogo y modelos del PC |
 | `studio.js` | PC (panel), Setup y Ambiente |
 | `fold.js` | Acordeones de los paneles |
+| `backup.js` | Exportar e importar la configuración |
+| `download.js` | Descarga de archivos |
 
 Precios, consumos, temperaturas y medidas son orientativos. Los datos se guardan en el navegador (`localStorage`).
