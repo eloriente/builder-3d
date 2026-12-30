@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GIFEncoder,quantize,applyPalette} from 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
+import {GIFEncoder,quantize,applyPalette} from 'gifenc';
+import {downloader} from './download.js';
 
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {C,DEFAULT,check as pcCheck,buildPC as pcModel} from './pc.js';
@@ -12,7 +13,9 @@ const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(
 const opts=(list,v)=>list.map((n,i)=>`<option value="${i}" ${i==v?'selected':''}>${n}</option>`).join('');
 
 // ---------- PC ----------
-let pc=store('hl3d-pc')||{sel:{},price:{}};pc.sel={...DEFAULT,...pc.sel};pc.view??={explode:false,labels:false,led:'#8b5cf6'};
+let pc,setup,amb;
+const loadPC=()=>{pc=store('hl3d-pc')||{sel:{},price:{}};pc.sel={...DEFAULT,...pc.sel};pc.price??={};pc.view??={explode:false,labels:false,led:'#8b5cf6'}};
+loadPC();
 const part=k=>C[k][1][pc.sel[k]]??C[k][1][0];
 const price=k=>pc.price[k+pc.sel[k]]??part(k).p;
 const check=()=>pcCheck(part);
@@ -20,8 +23,9 @@ const check=()=>pcCheck(part);
 // ---------- catálogo setup ----------
 const ITEMS={mon24:'Monitor 24"',mon27:'Monitor 27"',uw:'Ultrawide 34"',vert:'Monitor vertical',tower:'Torre PC',laptop:'Portátil',kb:'Teclado',mouse:'Ratón',lamp:'Flexo',spk:'Altavoz',mic:'Micrófono',plant:'Planta',rack:'Mini rack',mug:'Taza'};
 const mkDef=()=>({w:16,d:7,wood:0,sel:null,next:20,items:[['uw',0,-1.6],['vert',-4.6,-1.3,.35],['tower',6.2,-.8],['kb',-.3,1.5],['mouse',2.6,1.6],['lamp',-6.8,-1.8],['spk',3.7,-2],['plant',7,2],['mug',-4.5,1.4]].map(([t,x,z,r=0],i)=>({id:i,t,x,z,r}))});
-let setup=store('hl3d-setup')||mkDef();
-let amb=store('hl3d-amb')||{time:0,rgb:'#8b5cf6',rain:true,spin:true};
+setup=store('hl3d-setup')||mkDef();
+const rawAmb=()=>store('hl3d-amb')||{time:0,rgb:'#8b5cf6',rain:true,spin:true};
+amb=rawAmb();
 const FUR={desk:['Mesa (tu setup)',0,0],sofa:['Sofá',5,2.1],bed:['Cama',4,5.2],table:['Mesa baja',2.3,1.4],rug:['Alfombra',5.5,4],vinyl:['Tocadiscos',3,1.4],rack:['Mini rack',1.6,1.2],lamp:['Lámpara',1.4,1.4],plant:['Planta',1,1],cat:['Gato',1.6,1.1],person:['Personaje',1.3,1.3],dog:['Perro',1.8,1.3],dogbed:['Cama de perro',2.3,1.9],tower:['Torre para gatos',1.9,1.9],dresser:['Cómoda',3,1.3],cubes:['Estantería de cubos',2.4,1.1],night:['Mesita de noche',1.3,1.2]};
 const PLAIN={dresser:{col:'#f2efe8',cols:2,rows:3},cubes:{col:'#f2efe8',cols:2,rows:2},night:{col:'#c79a6b',cols:1,rows:2}};
 const CELL=2.2,opt=i=>({...PLAIN[i.t],...i});
@@ -190,7 +194,8 @@ async function exportar(gif){if(busy)return;busy=true;const say=t=>$('exp')&&($(
  cam.position.copy(base);base=null;busy=false;size()}
 
 // ---------- eventos ----------
-amb.furn??=mkFur();amb.rw??=32;amb.rd??=28;amb.ch={size:1,pose:0,hair:0,hairc:'#5a3724',skin:'#f0c29a',shirt:'#d9694c',pants:'#34496b',phones:true,...amb.ch};amb.wall??=0;amb.floor??=0;let fsel=null,fdrag=null;
+function normalizeAmb(){amb.furn??=mkFur();amb.furn=amb.furn.filter(i=>FUR[i.t]);amb.rw??=32;amb.rd??=28;amb.ch={size:1,pose:0,hair:0,hairc:'#5a3724',skin:'#f0c29a',shirt:'#d9694c',pants:'#34496b',phones:true,...amb.ch};amb.wall??=0;amb.floor??=0}
+normalizeAmb();let fsel=null,fdrag=null;
 const foot=i=>{const[,a,b]=FUR[i.t],hx=i.t==='desk'?setup.w/2:i.t==='cubes'?(opt(i).cols*CELL+.25)/2:a,hz=i.t==='desk'?setup.d/2+.3:b;return Math.abs(Math.sin(i.r))>.7?[hz,hx]:[hx,hz]};
 const fit=i=>{const[hx,hz]=foot(i);const a=amb.rw/2,b=amb.rd/2;i.x=THREE.MathUtils.clamp(i.x,-a+hx,Math.max(-a+hx,a-hx));i.z=THREE.MathUtils.clamp(i.z,-b+hz,Math.max(-b+hz,b-hz))};
 // los muebles acompañan a su pared cuando cambia el tamaño
@@ -255,8 +260,8 @@ const clock=new THREE.Clock();let time=0;
 ren.setAnimationLoop(()=>{const dt=clock.getDelta();if(busy||tab==='rack')return;time+=Math.min(dt,.1);const p=(time/3.84)%1;
  ctl.update();anim.forEach(f=>f(p));
  if(tab==='amb'&&amb.spin&&fsel===null){const s=cam.position.clone();base=s;sway(p);ren.render(scene,cam);cam.position.copy(s);base=null}else ren.render(scene,cam)});
-if(window.claude?.use)window.claude.use('downloads').then(d=>{dl=d;if(tab==='amb')panel()});
-else dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}; // fuera de Claude: descarga normal del navegador
+downloader.then(d=>{dl=d;if(tab==='amb')panel()});
+addEventListener('restore',()=>{loadPC();setup=store('hl3d-setup')||mkDef();setup.items=setup.items.filter(i=>ITEMS[i.t]);amb=rawAmb();normalizeAmb();fsel=null;if(tab!=='rack'){build();panel()}});
 
 // ---------- tema ----------
 const themeBtn=()=>$('theme').textContent=document.documentElement.dataset.theme==='dark'?'☀︎ Claro':'☾ Oscuro';themeBtn();

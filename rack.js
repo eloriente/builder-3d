@@ -134,6 +134,7 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.1);t+=dt;ctl.updat
  leds.forEach((l,k)=>{l.visible=!off&&Math.sin(t*(2+load()*14)+k*1.7)>-.6});
  ren.render(scene,cam)});
 function start(saved){if(saved?.items)S=saved;else{try{const s=JSON.parse(localStorage.getItem('hl3d'));s?.items?S=s:example()}catch{example()}}
- S.width??=19;$('load').value=S.load;$('amb').value=S.amb;$('price').value=S.price;theme();syncSize();setMode(S.mode);frameRack()}
+ S.width??=19;S.items=S.items.filter(i=>T[i.t]);$('load').value=S.load;$('amb').value=S.amb;$('price').value=S.price;theme();syncSize();setMode(S.mode);frameRack()}
+addEventListener('restore',()=>{S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};start()});
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
