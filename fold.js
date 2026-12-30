@@ -1,5 +1,5 @@
 // Convierte cada <h2> de los paneles laterales en un acordeón y recuerda cuáles están abiertos.
-const OPEN=['Formato de rack','Red','Equipo seleccionado','Resumen estimado','Resultado','Componentes','Añadir','Seleccionado','Ambiente','Muebles'];
+const OPEN=['Formato de rack','Red','Equipo seleccionado','Resumen estimado','Resultado','Componentes','Añadir','Seleccionado','Ambiente','Muebles','Nodo seleccionado'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('hl3d-acc'))||{}}catch{}
 const isOpen=k=>saved[k]??OPEN.includes(k);
 function fold(box){for(const h of [...box.children].filter(e=>e.tagName==='H2')){

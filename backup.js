@@ -1,7 +1,7 @@
 // Copia de seguridad: exporta e importa todo lo montado como un archivo JSON.
 import { downloader } from './download.js';
 
-const KEYS = ['hl3d', 'hl3d-pc', 'hl3d-setup', 'hl3d-amb'];
+const KEYS = ['hl3d', 'hl3d-pc', 'hl3d-setup', 'hl3d-amb', 'hl3d-net'];
 const $ = id => document.getElementById(id);
 
 $('theme').insertAdjacentHTML('beforebegin', '<button id="backup">⇅ Copia</button>');
@@ -54,9 +54,9 @@ $('bk-in').onchange = async e => {
   let previous;
   try {
     const parsed = JSON.parse(await file.text(), clean);
-    if (parsed?.app !== 'builder-3d' || !parsed.data?.hl3d && !parsed.data?.['hl3d-amb'] && !parsed.data?.['hl3d-pc'] && !parsed.data?.['hl3d-setup']) throw new Error('no es una copia de Builder 3D');
+    if (parsed?.app !== 'builder-3d' || !KEYS.some(key => parsed.data?.[key])) throw new Error('no es una copia de Builder 3D');
     previous = snapshot().data;
-    apply(parsed.data);
+    apply({ 'hl3d-net': previous['hl3d-net'], ...parsed.data }); // las copias antiguas no traen mapa de red
     say('Copia importada.');
   } catch (err) {
     if (previous) apply(previous);

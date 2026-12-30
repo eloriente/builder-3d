@@ -4,11 +4,13 @@ import {C} from '../data/pc.js';
 import {FLOOR,FUR,HAIR,ITEMS,PETCOL,PETS,PLAIN,POSES,WALL,WOOD,opt} from '../data/studio.js';
 import {SURF} from './placement.js';
 import {downloader} from '../download.js';
+import {netPanel} from './network.js';
 let dl=null;
 export const downloads=()=>dl;
 downloader.then(d=>{dl=d;if(tab==='amb')panel()});
 export let lastKey='';
 export function panel(){const s=$('side'),key=tab+(tab==='amb'?fsel??'':''),top=key===lastKey?s.scrollTop:0;lastKey=key;queueMicrotask(()=>setTimeout(()=>s.scrollTop=top));
+ if(tab==='net')s.innerHTML=netPanel();
  if(tab==='pc'){const{err,need}=check(),tot=Object.keys(C).reduce((a,k)=>a+price(k),0);
   s.innerHTML='<h2>Resultado</h2><dl><dt>Total orientativo</dt><dd>'+tot+' €</dd><dt>Fuente recomendada</dt><dd>'+need+' W</dd></dl>'+(err.length?err.map(e=>`<p class="err">✕ ${e}</p>`).join(''):'<p class="ok">✓ Sin incompatibilidades detectadas</p>')
   +`<h2>Vista</h2><label class="chk"><input type="checkbox" data-v="explode" ${pc.view.explode?'checked':''}>Vista explotada</label><label class="chk"><input type="checkbox" data-v="labels" ${pc.view.labels?'checked':''}>Etiquetas</label><label>Color LED <input type="color" data-v="led" value="${pc.view.led}"></label><h2>Componentes</h2>`

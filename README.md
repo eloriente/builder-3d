@@ -29,12 +29,16 @@ Abre http://localhost:3500.
 
 El botón **Copia** exporta e importa todos tus diseños como un archivo JSON.
 
+## Mapa de red
+
+La pestaña **Red** parte de una red de ejemplo editable: nodos, IPs, VLANs, conexiones, Tailscale, Cloudflare Tunnel y puertos abiertos. Los tipos de nodo y el ejemplo están en `data/net.js`.
+
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
 | `index.html`, `style.css` | Estructura y estilos |
-| `data/` | Catálogos: `rack.js`, `pc.js`, `studio.js` (setup y ambiente) |
+| `data/` | Catálogos: `rack.js`, `pc.js`, `studio.js` (setup y ambiente), `net.js` (red) |
 | `rack.js` | Vista Rack |
 | `pc.js` | Modelos 3D y compatibilidad del PC |
 | `studio.js` | Entrada de PC, Setup y Ambiente: eventos y animación |
