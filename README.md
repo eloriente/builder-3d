@@ -41,6 +41,17 @@ Además de los equipos genéricos hay **productos reales** (`data/products.js`) 
 
 Ejecuta `python3 proxmox-scan.py` como root en tu nodo y trae el `proxmox.json` a la pestaña **Proxmox**: verás en 3D las VMs, los LXC, sus contenedores Docker y el almacenamiento. En un cluster basta con ejecutarlo en un nodo (a los demás entra por SSH), y da igual dónde esté desplegado Builder 3D: el archivo se sube desde el navegador. El script solo lee (`pvesh`, `docker ps`, `ip addr`); las VMs necesitan `qemu-guest-agent`. El archivo contiene nombres e IPs internas: no lo publiques.
 
+### Actualización automática (Docker)
+
+En un nodo Proxmox, como root:
+
+```
+curl -fsSLO https://raw.githubusercontent.com/eloriente/builder-3d/main/auto-proxmox.sh
+bash auto-proxmox.sh usuario@IP_DE_BUILDER /ruta/a/builder-3d
+```
+
+El nodo escanea cada 5 minutos y deja el resultado en `live/proxmox.json` por SSH; la web lo recarga sola. Ese archivo lo puede leer quien acceda a Builder: no expongas el puerto a internet sin autenticación.
+
 ## Más herramientas
 
 - **Deshacer y rehacer** (↶ ↷, Ctrl+Z / Ctrl+Y).

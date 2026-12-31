@@ -48,7 +48,7 @@ export function markdown() {
     }
     out.push('');
   }
-  const srv = read('hl3d-srv');
+  const srv = window.liveScan ?? read('hl3d-srv');
   if (srv?.guests?.length) {
     out.push('## Proxmox', '', '| ID | Nombre | Tipo | Estado | IP | Contenedores |', '|---|---|---|---|---|---|');
     for (const g of srv.guests) out.push(`| ${g.id} | ${cell(g.name)} | ${g.type === 'vm' ? 'VM' : 'LXC'} | ${cell(g.status)} | ${cell(g.ips.join(', '))} | ${cell(g.docker.map(d => d.name).join(', '))} |`);

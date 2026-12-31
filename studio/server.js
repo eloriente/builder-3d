@@ -17,7 +17,8 @@ export let srv;
 export const view={stopped:true,labels:true,query:''};
 export let picked=null; // {g:id} o {g:id,c:índice}
 export const setPicked=v=>picked=v;
-const load=()=>{const saved=store('hl3d-srv');srv=saved?.guests?saved:EXAMPLE;picked=null};
+export let live=false;
+const load=()=>{if(live){picked=null;return}const saved=store('hl3d-srv');srv=saved?.guests?saved:EXAMPLE;picked=null};
 load();
 addEventListener('restore',load);
 
@@ -77,12 +78,18 @@ export function serverPanel(){
  const detail=d?rows([['Contenedor',d.name],['Imagen',d.image],['Estado',d.state],['Puertos',ports(d.ports)||'sin publicar'],['Está en',q.name],['IP',q.ips[0]??'desconocida']])
   :q?rows([['Nombre',q.name],['Tipo',`${q.type==='vm'?'VM':'LXC'} ${q.id}`],['Estado',q.status],['CPU',`${(q.cpu*100).toFixed(0)} % de ${q.maxcpu}`],['RAM',q.status==='running'?`${size(q.mem)} de ${size(q.maxmem)}`:size(q.maxmem)],['Disco',size(q.maxdisk)],['IP',q.ips.join(', ')||'desconocida'],['Contenedores',q.docker.length]])+(q.note?`<p class="note">${esc(q.note)}</p>`:'')
   :'<p class="note">Haz clic en una VM, un LXC o un contenedor.</p>';
- return `${srv.example?'<p class="note"><b>Esto es un ejemplo.</b> Importa tu servidor abajo.</p>':`<p class="note">Foto del ${esc(srv.date)}. No se actualiza sola.</p>`}
+ return `${srv.example?'<p class="note"><b>Esto es un ejemplo.</b> Importa tu servidor abajo.</p>':`<p class="note">${live?`<b>Automático.</b> Último escaneo: ${esc(srv.date)}.`:`Foto del ${esc(srv.date)}. No se actualiza sola.`}</p>`}
  <h2>Resumen</h2>${rows([['VMs y LXC encendidos',`${on.length} de ${srv.guests.length}`],['Contenedores activos',`${all.filter(x=>x.state==='running').length} de ${all.length}`],['RAM usada',`${size(sum(srv.nodes,'mem'))} de ${size(ram)}`],['RAM asignada',size(sum(on,'maxmem'))]])}
  <h2>Seleccionado</h2>${detail}
  <h2>Servicios</h2><input type="search" data-sq placeholder="Buscar nombre, imagen o puerto" value="${esc(view.query)}" aria-label="Buscar servicio"><div id="svcs">${serviceList()}</div>
- <h2>Importar</h2><ol class="note"><li>Copia <code>proxmox-scan.py</code> del repositorio a tu Proxmox.</li><li>Como root: <code>python3 proxmox-scan.py</code></li><li>Trae aquí el <code>proxmox.json</code> que genera.</li></ol>
- <label class="file">Importar proxmox.json<input type="file" accept=".json,application/json" data-sfile hidden></label> ${srv.example?'':'<button data-sdo="clear">Volver al ejemplo</button>'}<p id="smsg" role="status"></p>
+ ${live?'':`<h2>Importar</h2><ol class="note"><li>Copia <code>proxmox-scan.py</code> del repositorio a tu Proxmox.</li><li>Como root: <code>python3 proxmox-scan.py</code></li><li>Trae aquí el <code>proxmox.json</code> que genera.</li></ol>
+ <label class="file">Importar proxmox.json<input type="file" accept=".json,application/json" data-sfile hidden></label> ${srv.example?'':'<button data-sdo="clear">Volver al ejemplo</button>'}<p id="smsg" role="status"></p>`}
  <h2>Vista</h2><label class="chk"><input type="checkbox" data-sv="stopped" ${view.stopped?'checked':''}>Mostrar apagados</label><label class="chk"><input type="checkbox" data-sv="labels" ${view.labels?'checked':''}>Nombres</label>
  <p class="note">Morado: VM · verde: LXC · gris: apagado. La altura indica la RAM. Los cubos son contenedores (rojo si están parados).</p>
  <div class="row"><button data-do="png">Imagen PNG</button><button data-do="gif">GIF en bucle</button></div><p id="exp" role="status"></p>`}
+
+// en Docker, auto-proxmox.sh deja aquí el escaneo más reciente
+let last='';
+async function poll(){try{const r=await fetch('live/proxmox.json',{cache:'no-store'});if(!r.ok)return;
+  const body=await r.text();if(body===last)return;srv=parseScan(body);last=body;live=true;window.liveScan=srv;dispatchEvent(new Event('srvdata'))}catch{/* sin datos en directo */}}
+poll();setInterval(poll,60000);

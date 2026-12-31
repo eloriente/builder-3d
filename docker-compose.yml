@@ -5,3 +5,5 @@ services:
     ports:
       - "3500:80"
     restart: unless-stopped
+    volumes:
+      - ./live:/usr/share/nginx/html/live:ro

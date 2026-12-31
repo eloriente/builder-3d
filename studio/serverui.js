@@ -18,6 +18,9 @@ $('side').addEventListener('click',e=>{if(tab!=='srv')return;const button=e.targ
  if(button.dataset.sdo==='clear')return reload(null);
  setPicked({g:+button.dataset.pg,c:+button.dataset.pc});redo()});
 
+addEventListener('srvdata',()=>{if(tab!=='srv')return;
+ if(document.activeElement?.dataset.sq!==undefined){$('svcs').innerHTML=serviceList();build()}else redo()});
+
 const ray=new THREE.Raycaster();let down=null;
 ren.domElement.addEventListener('pointerdown',e=>{if(tab==='srv')down=[e.clientX,e.clientY]},true);
 ren.domElement.addEventListener('pointerup',e=>{if(tab!=='srv'||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;down=null;
