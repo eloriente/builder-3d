@@ -7,8 +7,13 @@ import {T,GROUPS,SIZES,SERVICES} from './data/rack.js';
 import {capture} from './capture.js';
 import {downloader} from './download.js';
 import {builtPC} from './built.js';
+import {PRODUCTS,TOWERS} from './data/products.js';
 let S={size:12,width:19,items:[],sel:null,mode:'build',load:30,amb:23,price:.15,next:1};
-const def=i=>{const d=T[i.t];return{...d,n:i.name??d.n,h:i.h??d.h,lo:i.lo??d.lo,hi:i.hi??d.hi,c:i.col??d.c,wh:i.wh??(i.t==='upsm'?50:i.t==='ups'?200:0)}};
+// medidas tal y como queda colocado (tumbado intercambia alto y ancho)
+const placed=i=>{const[w,h,d]=i.dim;return i.flat?[h,w,d]:[w,h,d]};
+const RAIL=()=>S.width===10?222:450; // ancho útil en mm
+const unitsFor=mm=>Math.max(1,Math.ceil(mm/44.45));
+const def=i=>{const d=T[i.t];return{...d,n:i.name??d.n,h:i.dim?unitsFor(placed(i)[1]):i.h??d.h,m:i.dim?+(placed(i)[0]<=222):d.m,lo:i.lo??d.lo,hi:i.hi??d.hi,c:i.col??d.c,wh:i.wh??(i.t==='upsm'?50:i.t==='ups'?200:0)}};
 const example=()=>{const mk=(t,u,svc=[])=>({id:S.next++,t,u,svc});S.size=12;S.width=19;S.items=[mk('ups',0),mk('gpu',2,['Plex','arr-stack','Nextcloud','Immich','Docker','Nginx Proxy Manager','Crafty','Mealie']),mk('nas',7),mk('switch',10),mk('router',11)];S.sel=S.items[1].id};
 
 const view=$('view'),ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(ren.domElement);
@@ -41,6 +46,16 @@ function face(g,d,hh){const z=DP/2-.12,x0=-W*.03,x1=W/2-.18,w=x1-x0,mid=(x0+x1)/
  if(f==='pdu'){for(let k=0;k<5;k++){const x=x0+w/5*(k+.5);box(g,w/6,.3,.05,0xe7e5e4,x,0,z);box(g,.05,.1,.06,0x111111,x-.06,0,z);box(g,.05,.1,.06,0x111111,x+.06,0,z)}}
  if(f==='cable')for(let k=0;k<5;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.18,.03,8,20,Math.PI),mat(0x111111));t.position.set(x0+w/5*(k+.5),0,z);t.rotation.x=Math.PI/2;g.add(t)}}
 
+// equipo que no es de rack: apoyado en una bandeja, con su tamaño real
+function freeStanding(g,i,d,hh,sel,color){const[mw,mh,md]=placed(i),bw=Math.min(W,mw*W/RAIL()),bh=Math.min(hh-.04,mh*U/44.45),bd=Math.min(DP-.3,md*DP/600),front=(DP-.3)/2,floor=-hh/2+.06;
+ box(g,W,.06,DP-.3,0x6b7280,0,-hh/2+.03,0);
+ const body=box(g,bw,bh,bd,color,0,floor+bh/2,front-bd/2,sel),y=floor+bh/2,z=front+.02,f=d.face,flatBox=bh<.7;
+ box(g,.08,bh*.8,.04,d.c,-bw/2+.08,y,z);
+ if(f==='tower'){const tall=bh>bw,n=2,r=Math.min(tall?bw*.3:bh*.3,tall?bh*.14:bw*.14);for(let k=0;k<n;k++)fan(g,r,tall?0:bw*(.08+k*.28),tall?floor+bh*(.22+k*.34):y,z+.04);led(g,bw/2-.14,floor+bh-.14,z)}
+ else if(f.startsWith('bays')){const n=+f.slice(4),s=(bw-.24)/n;for(let k=0;k<n;k++){const x=-bw/2+.16+s*(k+.5);box(g,s*.82,bh*.6,.04,0x151922,x,floor+bh*.36,z);led(g,x,floor+bh*.12,z+.03)}}
+ else{const n=f.startsWith('ports')?8:3,s=bw*.5/n;for(let k=0;k<n;k++)box(g,s*.7,Math.min(.14,bh*.35),.04,0x0b0d10,s*(k+.5),y-bh*.05,z);led(g,bw/2-.12,y+bh*.22,z)}
+ const pw=Math.min(bw*(flatBox?.45:.9),2);plate(g,d.n,pw,-bw/2+.16+pw/2,flatBox?y:floor+bh-.16,z+.03);
+ return body}
 const load=()=>S.load/100;
 const watts=i=>{const d=def(i);return d.lo+(d.hi-d.lo)*load()};
 const total=()=>S.items.reduce((a,i)=>a+watts(i),0);
@@ -55,9 +70,11 @@ function build(){
  for(const y of[.05,H+.32]){box(world,W+.5,.1,DP+.25,0x3b434f,0,y,0)}
  for(const i of S.items){const d=def(i),hh=d.h*U,g=new THREE.Group();g.position.y=.15+i.u*U+hh/2;
   const sel=S.sel===i.id?{emissive:0xff8a3d,emissiveIntensity:.35}:{};
+  if(i.dim){const body=freeStanding(g,i,d,hh,sel,S.mode==='heat'?heatColor(temp(i)):0x2a303a);body.userData.id=i.id;meshes.push(body)}else{
   const body=d.face==='shelf'?box(g,W,.1,DP-.3,0x6b7280,0,-hh/2+.08,0,sel):box(g,W,hh-.05,DP-.3,S.mode==='heat'?heatColor(temp(i)):0x2a303a,0,0,0,sel);body.userData.id=i.id;meshes.push(body);
   box(g,.12,hh-.08,.05,d.c,-W/2+.1,0,DP/2-.12);
-  face(g,d,hh);plate(g,d.n,W*.4,-W/2+.25+W*.2,d.face==='shelf'?0:0,DP/2-.09);world.add(g);
+  face(g,d,hh);plate(g,d.n,W*.4,-W/2+.25+W*.2,d.face==='shelf'?0:0,DP/2-.09)}
+  world.add(g);
   (i.svc||[]).forEach((n,k)=>{const t=label(n,2);t.position.set(W/2+1.3+Math.floor(k/6)*2,g.position.y+(2.5-(k%6))*.4,0);world.add(t)})}
  if(S.mode==='net'){
   const router=S.items.find(i=>i.t==='router'||i.t==='fw');const y=i=>.15+i.u*U+def(i).h*U/2;
@@ -79,24 +96,45 @@ function panel(){
  const i=S.items.find(i=>i.id===S.sel),el=$('sel');
  if(!i){el.innerHTML='<p class="note">Haz clic en un equipo del rack para editarlo.</p>';return}
  const d=def(i),num=(f,l,v,min,max)=>`<label>${l}<input type="number" data-f="${f}" value="${v}" min="${min}" max="${max}"></label>`;
- el.innerHTML=`<label>Nombre<input data-f="name" maxlength="28" value="${esc(d.n)}"></label><div class="two">${num('h','Altura (U)',d.h,1,10)}<label>Color<br><input type="color" data-f="col" value="${d.c}"></label>${num('lo','W en reposo',d.lo,0,3000)}${num('hi','W máximo',d.hi,0,3000)}</div>${d.face==='ups'?num('wh','Batería (Wh)',d.wh,0,20000):''}
+ el.innerHTML=`<label>Nombre<input data-f="name" maxlength="28" value="${esc(d.n)}"></label><div class="two">${i.dim?'':num('h','Altura (U)',d.h,1,10)}<label>Color<br><input type="color" data-f="col" value="${d.c}"></label>${num('lo','W en reposo',d.lo,0,3000)}${num('hi','W máximo',d.hi,0,3000)}</div>${d.face==='ups'?num('wh','Batería (Wh)',d.wh,0,20000):''}${sizeFields(i)}
  <p class="note">Ahora: ${watts(i).toFixed(0)} W · ${temp(i).toFixed(0)} °C</p><div class="row"><button data-a="1">Subir</button><button data-a="-1">Bajar</button><button data-a="c">Duplicar</button><button data-a="0">Quitar</button></div>`+
  (d.host?'<h2>Servicios</h2><div class="two">'+SERVICES.map(n=>`<label class="chk"><input type="checkbox" data-s value="${n}" ${i.svc.includes(n)?'checked':''}>${n}</label>`).join('')+'</div>':'');
 }
+// tamaño físico: para torres y cualquier equipo que vaya sobre bandeja
+function sizeFields(i){if(!i.dim&&T[i.t].face!=='tower'&&i.t!=='custom')return'';
+ const match=i.dim?TOWERS.findIndex(([,m])=>m.join()===i.dim.join()):-1;
+ const select=`<label>Tamaño<select data-size><option value="">Formato rack (por U)</option>${TOWERS.map(([n],k)=>`<option value="${k}" ${k===match?'selected':''}>Torre ${n}</option>`).join('')}<option value="custom" ${i.dim&&match<0?'selected':''}>Medidas propias</option></select></label>`;
+ if(!i.dim)return select;
+ const cm=(k,l)=>`<label>${l} (cm)<input type="number" data-dim="${k}" value="${i.dim[k]/10}" min="2" max="80" step="0.5"></label>`,[w,h,dp]=placed(i);
+ return select+`<div class="two">${cm(1,'Alto')}${cm(0,'Ancho')}${cm(2,'Fondo')}</div><label class="chk"><input type="checkbox" data-flat ${i.flat?'checked':''}>Tumbado</label><p class="note">Ocupa ${unitsFor(h)}U.</p>`+
+ (w>RAIL()?`<p class="err">✕ No cabe: mide ${w/10} cm de ancho y el rack admite ${RAIL()/10} cm.</p>`:'')+(dp>600&&S.width===19||dp>300&&S.width===10?'<p class="err">✕ Puede sobresalir por fondo.</p>':'')}
+// cambia tamaño u orientación; si no cabe donde está, lo mueve a un hueco libre
+function resize(i,change){const next={...i,...change},h=def(next).h;let u=free(i.u,h,i)?i.u:0;while(u<=S.size&&!free(u,h,i))u++;
+ if(u>S.size){say(`No hay ${h}U libres para ese tamaño: haz hueco o usa un rack mayor.`);return}Object.assign(i,change,{u})}
 const free=(u,h,skip)=>u>=0&&u+h<=S.size&&S.items.every(o=>o===skip||u+h<=o.u||u>=o.u+def(o).h);
 const say=t=>$('msg').textContent=t;
 const HELP={build:'Arrastra para girar · rueda para zoom · clic para editar un equipo',net:'Tráfico desde Internet hasta cada equipo. Necesitas un router o firewall.',heat:'Azul = fresco, rojo = caliente. Prueba a juntar o separar equipos.',power:'Corte de luz simulado.'};
 const save=()=>{try{localStorage.setItem('hl3d',JSON.stringify(S))}catch{}};
 const refresh=()=>{build();save()};
 function place(i){const h=def(i).h;let u=0;while(u<S.size&&!free(u,h))u++;if(u>=S.size){say('No hay hueco: quita algo o usa un rack mayor.');return}i.u=u;S.items.push(i);S.sel=i.id;say(HELP[S.mode]);refresh()}
-function catalog(){const c=$('cat');c.innerHTML=Object.entries(GROUPS).map(([n,l])=>{const list=l.filter(k=>S.width===19||T[k].m);return list.length?`<h2>${n}</h2><div class="cat">${list.map(k=>`<button data-add="${k}">${T[k].n}<small>${T[k].h}U · ${T[k].hi?T[k].lo+'-'+T[k].hi+' W':'pasivo'}</small></button>`).join('')}</div>`:''}).join('')+(S.width===19?'<button class="wide" data-add="mypc">+ Mi PC (el de la pestaña PC)</button>':'')+'<button class="wide" data-add="custom">+ Equipo personalizado</button>'}
-$('cat').onclick=e=>{const b=e.target.closest('[data-add]');if(b)place(b.dataset.add==='mypc'?myPC():{id:S.next++,t:b.dataset.add,u:0,svc:[]})};
-const myPC=()=>{const{sel,led}=builtPC();const gpu=sel.gpu,cpu=sel.cpu;return{id:S.next++,t:'gpu',u:0,svc:[],name:'Mi PC',lo:gpu.w?55:35,hi:Math.round(cpu.w+gpu.w+90),col:led}};
+const fits=p=>S.width===19||(p.dim?p.dim[0]<=222:T[p.base].m);
+const productList=()=>PRODUCTS.map((p,k)=>[p,k]).filter(([p])=>fits(p)).map(([p,k])=>`<button data-prod="${k}" title="${p.ref?'Consumo máximo del fabricante':'Consumo orientativo'}">${p.name}<small>${p.brand} · ${p.dim?unitsFor(p.dim[1]):p.h}U · ${p.lo}-${p.hi} W${p.ref?' ✓':''}</small></button>`).join('');
+const fromProduct=p=>({id:S.next++,t:p.base,u:0,svc:[],name:p.name,lo:p.lo,hi:p.hi,...(p.dim?{dim:[...p.dim]}:{h:p.h})});
+function filterProducts(){const q=$('find').value.trim().toLowerCase();for(const b of $('cat').querySelectorAll('[data-prod]'))b.hidden=!b.textContent.toLowerCase().includes(q)}
+function catalog(){const c=$('cat');c.innerHTML=`<h2>Productos reales</h2><input id="find" type="search" placeholder="Buscar marca o modelo" aria-label="Buscar producto"><div class="cat">${productList()}</div><p class="note">✓ consumo máximo publicado por el fabricante; el resto es orientativo. PoE no incluido.</p>`+Object.entries(GROUPS).map(([n,l])=>{const list=l.filter(k=>S.width===19||T[k].m);return list.length?`<h2>${n}</h2><div class="cat">${list.map(k=>`<button data-add="${k}">${T[k].n}<small>${T[k].h}U · ${T[k].hi?T[k].lo+'-'+T[k].hi+' W':'pasivo'}</small></button>`).join('')}</div>`:''}).join('')+(S.width===19?'<button class="wide" data-add="mypc">+ Mi PC (el de la pestaña PC)</button>':'')+'<button class="wide" data-add="custom">+ Equipo personalizado</button>'}
+$('cat').oninput=e=>e.target.id==='find'&&filterProducts();
+$('cat').onclick=e=>{const b=e.target.closest('[data-add],[data-prod]');if(!b)return;if(b.dataset.prod!==undefined)return place(fromProduct(PRODUCTS[+b.dataset.prod]));place(b.dataset.add==='mypc'?myPC():{id:S.next++,t:b.dataset.add,u:0,svc:[]})};
+const myPC=()=>{const{sel,led,dim}=builtPC();const gpu=sel.gpu,cpu=sel.cpu;return{id:S.next++,t:'gpu',u:0,svc:[],name:'Mi PC',lo:gpu.w?55:35,hi:Math.round(cpu.w+gpu.w+90),col:led,dim:[...dim],flat:!fitsSomewhere(unitsFor(dim[1]))}};
+const fitsSomewhere=h=>Array.from({length:S.size},(_,u)=>u).some(u=>free(u,h));
 $('sel').onclick=e=>{const a=e.target.dataset.a;if(a===undefined)return;const i=S.items.find(i=>i.id===S.sel);
  if(a==='c')return place({...i,id:S.next++,svc:[...i.svc]});const d=+a,h=def(i).h;
  if(!d){S.items=S.items.filter(o=>o!==i);S.sel=null}else{const u=i.u+d;if(free(u,h,i))i.u=u;else{const o=S.items.find(o=>o!==i&&(d>0?o.u===i.u+h:o.u+def(o).h===i.u));
   if(o){if(d>0){o.u=i.u;i.u=o.u+def(o).h}else{i.u=o.u;o.u=i.u+h}}}}refresh()};
 $('sel').onchange=e=>{const i=S.items.find(i=>i.id===S.sel),f=e.target.dataset.f,v=e.target.value;
+ const{size,dim,flat}=e.target.dataset;
+ if(size!==undefined){resize(i,v===''?{dim:undefined,flat:false,h:undefined}:{dim:[...(v==='custom'?i.dim??TOWERS[1][1]:TOWERS[+v][1])]});return refresh()}
+ if(dim!==undefined){const next=[...i.dim];next[+dim]=Math.max(20,Math.min(800,Math.round(+v*10)||next[+dim]));resize(i,{dim:next});return refresh()}
+ if(flat!==undefined){resize(i,{flat:e.target.checked});return refresh()}
  if(e.target.dataset.s!==undefined)i.svc=e.target.checked?[...i.svc,v]:i.svc.filter(n=>n!==v);
  else if(f==='name')i.name=v.trim()||undefined;else if(f==='col')i.col=v;
  else if(f==='h'){const h=Math.max(1,Math.min(10,Math.round(+v)||1));if(free(i.u,h,i))i.h=h;else say('No hay espacio libre encima para esa altura.')}

@@ -33,6 +33,10 @@ El botón **Copia** exporta e importa todos tus diseños como un archivo JSON.
 
 La pestaña **Red** parte de una red de ejemplo editable: nodos, IPs, VLANs, conexiones, Tailscale, Cloudflare Tunnel y puertos abiertos. Los tipos de nodo y el ejemplo están en `data/net.js`.
 
+## Rack
+
+Además de los equipos genéricos hay **productos reales** (`data/products.js`) con buscador. A las torres se les puede dar tamaño (presets o medidas propias, de pie o tumbadas) y el rack calcula las U que ocupan.
+
 ## Más herramientas
 
 - **Deshacer y rehacer** (↶ ↷, Ctrl+Z / Ctrl+Y).
