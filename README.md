@@ -39,7 +39,7 @@ Además de los equipos genéricos hay **productos reales** (`data/products.js`) 
 
 ## Proxmox
 
-Ejecuta `python3 proxmox-scan.py` como root en tu nodo y trae el `proxmox.json` a la pestaña **Proxmox**: verás en 3D las VMs, los LXC, sus contenedores Docker y el almacenamiento. El script solo lee (`pvesh`, `docker ps`, `ip addr`); las VMs necesitan `qemu-guest-agent`. El archivo contiene nombres e IPs internas: no lo publiques.
+Ejecuta `python3 proxmox-scan.py` como root en tu nodo y trae el `proxmox.json` a la pestaña **Proxmox**: verás en 3D las VMs, los LXC, sus contenedores Docker y el almacenamiento. En un cluster basta con ejecutarlo en un nodo (a los demás entra por SSH), y da igual dónde esté desplegado Builder 3D: el archivo se sube desde el navegador. El script solo lee (`pvesh`, `docker ps`, `ip addr`); las VMs necesitan `qemu-guest-agent`. El archivo contiene nombres e IPs internas: no lo publiques.
 
 ## Más herramientas
 

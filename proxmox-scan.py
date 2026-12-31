@@ -2,10 +2,12 @@
 """Foto de un Proxmox para Builder 3D (pestaña Proxmox).
 
 Ejecútalo como root en el nodo:  python3 proxmox-scan.py
+En un cluster basta con ejecutarlo en un nodo: a los demás entra por SSH como root.
 Solo lee: usa pvesh, y `docker ps` e `ip addr` dentro de los LXC y de las VMs con agente invitado.
 No recoge variables de entorno, etiquetas ni contraseñas. El archivo sí contiene nombres e IPs internas.
 """
 import json
+import shlex
 import socket
 import subprocess
 import sys
@@ -16,7 +18,11 @@ IPS = ["ip", "-4", "-o", "addr", "show", "scope", "global"]
 SKIP_NICS = ("docker", "br-", "veth", "cni", "flannel")
 
 
-def run(cmd, timeout=40):
+def run(cmd, timeout=40, node=None):
+    """Ejecuta un comando aquí o, si se indica otro nodo del cluster, por SSH."""
+    if node:
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", f"HostKeyAlias={node}",
+               f"root@{node}", shlex.join(cmd)]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired):
@@ -41,9 +47,9 @@ def containers(text):
     return found
 
 
-def in_vm(vmid, cmd):
+def in_vm(vmid, cmd, node):
     """Ejecuta un comando en la VM con el agente invitado y devuelve su salida."""
-    out = run(["qm", "guest", "exec", str(vmid), "--timeout", "30", "--", *cmd])
+    out = run(["qm", "guest", "exec", str(vmid), "--timeout", "30", "--", *cmd], node=node)
     if not out:
         return None
     try:
@@ -62,8 +68,8 @@ def lxc_ips(text):
     return ips
 
 
-def vm_ips(vmid):
-    out = run(["qm", "guest", "cmd", str(vmid), "network-get-interfaces"])
+def vm_ips(vmid, node):
+    out = run(["qm", "guest", "cmd", str(vmid), "network-get-interfaces"], node=node)
     try:
         nics = json.loads(out or "[]")
     except ValueError:
@@ -90,7 +96,7 @@ def main():
             storage.append({"name": r.get("storage"), "node": r.get("node"),
                             "used": r.get("disk", 0), "total": r.get("maxdisk", 0)})
 
-    guests = []
+    guests, reachable = [], {}
     found = [r for r in resources if r.get("type") in ("qemu", "lxc") and not r.get("template")]
     for r in sorted(found, key=lambda r: r["vmid"]):
         g = {"id": r["vmid"], "name": r.get("name", str(r["vmid"])), "type": "vm" if r["type"] == "qemu" else "lxc",
@@ -99,17 +105,20 @@ def main():
              "ips": [], "docker": [], "note": ""}
         print(f"· {g['id']} {g['name']}", file=sys.stderr)
         if g["status"] == "running":
-            if g["node"] != local:
-                g["note"] = f"Está en otro nodo: ejecuta el script en {g['node']} para ver sus contenedores."
+            node = None if g["node"] == local else g["node"]
+            if node and node not in reachable:
+                reachable[node] = run(["true"], 15, node) is not None
+            if node and not reachable[node]:
+                g["note"] = f"No se llega por SSH a {node}: ejecuta el script en ese nodo."
             elif g["type"] == "lxc":
                 prefix = ["pct", "exec", str(g["id"]), "--"]
-                g["ips"] = lxc_ips(run(prefix + IPS))
-                g["docker"] = containers(run(prefix + DOCKER))
-            elif run(["qm", "agent", str(g["id"]), "ping"], 10) is None:
+                g["ips"] = lxc_ips(run(prefix + IPS, node=node))
+                g["docker"] = containers(run(prefix + DOCKER, node=node))
+            elif run(["qm", "agent", str(g["id"]), "ping"], 15, node) is None:
                 g["note"] = "Sin agente invitado (qemu-guest-agent): no se ven sus contenedores."
             else:
-                g["ips"] = vm_ips(g["id"])
-                g["docker"] = containers(in_vm(g["id"], DOCKER))
+                g["ips"] = vm_ips(g["id"], node)
+                g["docker"] = containers(in_vm(g["id"], DOCKER, node))
         guests.append(g)
 
     scan = {"app": "builder-3d-proxmox", "version": 1, "date": time.strftime("%Y-%m-%d %H:%M"),
