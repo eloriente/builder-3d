@@ -68,7 +68,7 @@ $('bk-in').onchange = async e => {
     const parsed = JSON.parse(await file.text(), clean);
     if (parsed?.app !== 'builder-3d' || !KEYS.some(key => parsed.data?.[key])) throw new Error('no es una copia de Builder 3D');
     previous = snapshot();
-    apply({ 'hl3d-net': previous['hl3d-net'], 'hl3d-buy': previous['hl3d-buy'], ...parsed.data }); // las copias antiguas no lo traen todo
+    apply({ 'hl3d-net': previous['hl3d-net'], 'hl3d-buy': previous['hl3d-buy'], 'hl3d-srv': previous['hl3d-srv'], ...parsed.data }); // las copias antiguas no lo traen todo
     if (Array.isArray(parsed.designs) && parsed.designs.length) {
       const imported = parsed.designs.filter(d => d?.name && d.data), names = new Set(imported.map(d => d.name));
       write('hl3d-designs', [...designs().filter(d => !names.has(d.name)), ...imported]);

@@ -37,6 +37,10 @@ La pestaña **Red** parte de una red de ejemplo editable: nodos, IPs, VLANs, con
 
 Además de los equipos genéricos hay **productos reales** (`data/products.js`) con buscador. A las torres se les puede dar tamaño (presets o medidas propias, de pie o tumbadas) y el rack calcula las U que ocupan.
 
+## Proxmox
+
+Ejecuta `python3 proxmox-scan.py` como root en tu nodo y trae el `proxmox.json` a la pestaña **Proxmox**: verás en 3D las VMs, los LXC, sus contenedores Docker y el almacenamiento. El script solo lee (`pvesh`, `docker ps`, `ip addr`); las VMs necesitan `qemu-guest-agent`. El archivo contiene nombres e IPs internas: no lo publiques.
+
 ## Más herramientas
 
 - **Deshacer y rehacer** (↶ ↷, Ctrl+Z / Ctrl+Y).

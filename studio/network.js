@@ -18,7 +18,7 @@ export const below=(id,root)=>{const seen=new Set();for(let n=node(id);n&&!seen.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 
 // ---------- 3D ----------
-function tag(lines,y){const c=document.createElement('canvas');c.width=512;c.height=lines.length>1?150:96;const x=c.getContext('2d');
+export function tag(lines,y){const c=document.createElement('canvas');c.width=512;c.height=lines.length>1?150:96;const x=c.getContext('2d');
  x.font='600 44px system-ui';const w=Math.min(500,Math.max(...lines.map(l=>x.measureText(l).width))+40);x.fillStyle='#1f242de6';x.beginPath();x.roundRect(256-w/2,4,w,c.height-8,20);x.fill();
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(lines[0],256,50,470);if(lines[1]){x.font='36px ui-monospace,monospace';x.fillStyle='#b8c2d1';x.fillText(lines[1],256,105,470)}
  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map,depthTest:false}));s.scale.set(4,4*c.height/512,1);s.position.y=y;s.renderOrder=1;return s}

@@ -6,6 +6,7 @@ import {anim,cam,ctl,picks,ren,scene,size} from './studio/stage.js';
 import {attach,fit,foot,freeSpot,host,resolve,shift,sit,syncPerson,zoom} from './studio/placement.js';
 import {build} from './studio/build.js';
 import './studio/netui.js';
+import './studio/serverui.js';
 import {saveNet} from './studio/network.js';
 import {exportar,sway} from './studio/export.js';
 import {panel} from './studio/panels.js';
@@ -48,9 +49,9 @@ ren.domElement.addEventListener('pointermove',e=>{if(!fdrag)return;aim(e);if(!ra
 for(const n of['pointerup','pointercancel'])ren.domElement.addEventListener(n,()=>{if(fdrag){if(fdrag.moved&&PETS.includes(fdrag.i.t))attach(fdrag.i);fdrag=null;redo()}
 });
 for(const n of['pointerup','pointercancel'])ren.domElement.addEventListener(n,()=>{if(drag){drag=null;save()}ctl.enabled=true});
-const VIEW={net:[[0,22,23],[0,0,0]],pc:[[9,4,20],[0,0,0]],setup:[[0,10,17],[0,0,0]],amb:[[108,88,108],[-1,3,-1]]};
+const VIEW={srv:[[0,23,17],[0,0,1]],net:[[0,22,23],[0,0,0]],pc:[[9,4,20],[0,0,0]],setup:[[0,10,17],[0,0,0]],amb:[[108,88,108],[-1,3,-1]]};
 $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||busy)return;setTab(t);cam.fov=t==='amb'?14:40;cam.far=500;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
- $('st').hidden=t==='rack';$('rk').style.display=t==='rack'?'':'none';if(t==='rack')return;cam.position.set(...VIEW[t][0]);if(t==='amb')cam.position.multiplyScalar(zoom());if(t==='net')cam.position.multiplyScalar(Math.min(1.9,Math.max(1,1.3*$('sv').clientHeight/$('sv').clientWidth)));ctl.target.set(...VIEW[t][1]);build();panel();size();ctl.update()};
+ $('st').hidden=t==='rack';$('rk').style.display=t==='rack'?'':'none';if(t==='rack')return;cam.position.set(...VIEW[t][0]);if(t==='amb')cam.position.multiplyScalar(zoom());if(t==='net'||t==='srv')cam.position.multiplyScalar(Math.min(1.9,Math.max(1,1.3*$('sv').clientHeight/$('sv').clientWidth)));ctl.target.set(...VIEW[t][1]);build();panel();size();ctl.update()};
 const clock=new THREE.Clock();let time=0;
 ren.setAnimationLoop(()=>{const dt=clock.getDelta();if(busy||tab==='rack')return;time+=Math.min(dt,.1);const p=(time/3.84)%1;
  ctl.update();anim.forEach(f=>f(p));

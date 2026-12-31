@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Builder 3D</title>
-<meta name="claude:search" content="Builder 3D: constructor en 3D de racks de 10 y 19 pulgadas, PCs, setups de escritorio y habitaciones isométricas. Incluye un mapa de red editable con VLANs, Tailscale y Cloudflare Tunnel. Simula red, calor y apagones, comprueba compatibilidad de componentes y exporta imagen o GIF. Tiene modo claro y oscuro.">
+<meta name="claude:search" content="Builder 3D: constructor en 3D de racks de 10 y 19 pulgadas, PCs, setups de escritorio y habitaciones isométricas. Incluye un mapa de red editable con VLANs, Tailscale y Cloudflare Tunnel, y una vista 3D de un servidor Proxmox importado. Simula red, calor y apagones, comprueba compatibilidad de componentes y exporta imagen o GIF. Tiene modo claro y oscuro.">
 <link rel="stylesheet" href="style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hl3d-theme')||'light'}catch{}</script>
 </head><body>
 <header><h1>Builder <b>3D</b></h1>
-<nav id="tabs"><button data-t="rack" aria-pressed="true">Rack</button><button data-t="pc">PC</button><button data-t="setup">Setup</button><button data-t="amb">Ambiente</button><button data-t="net">Red</button></nav>
+<nav id="tabs"><button data-t="rack" aria-pressed="true">Rack</button><button data-t="pc">PC</button><button data-t="setup">Setup</button><button data-t="amb">Ambiente</button><button data-t="net">Red</button><button data-t="srv">Proxmox</button></nav>
 <button id="theme"></button></header>
 <div id="rk">
 <aside><h2>Formato de rack</h2><select id="size" class="wide"></select>
